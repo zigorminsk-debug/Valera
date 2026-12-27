@@ -62,6 +62,12 @@ jobs:
         run: |
           echo "$SIGNING_KEYSTORE" | base64 -d > "${{ runner.temp }}/valera-release.jks"
 
+      - name: Set up Gradle
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: "8.9"
+          cache-disabled: true
+
       - name: Build release APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
@@ -74,10 +80,16 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GOOGLE_SEARCH_API_KEY: ${{ secrets.GOOGLE_SEARCH_API_KEY }}
           GOOGLE_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_SEARCH_ENGINE_ID }}
-        uses: gradle/gradle-build-action@v3
-        with:
-          gradle-version: "8.9"
-          arguments: ":app:assembleRelease"
+        run: |
+          set -o pipefail
+          gradle :app:assembleRelease --stacktrace 2>&1 | tee gradle-build.log
+
+      - name: Report Gradle failure
+        if: failure()
+        run: |
+          if [ -f gradle-build.log ]; then
+            echo "::error title=Gradle build failed::$(tail -n 100 gradle-build.log | tr '\n' ' ')"
+          fi
 
       - name: Upload APK artifact
         if: success()

@@ -107,6 +107,7 @@ class MainActivity : AppCompatActivity() {
         perms.add(Manifest.permission.CALL_PHONE)
         perms.add(Manifest.permission.READ_CONTACTS)
         perms.add(Manifest.permission.SEND_SMS)
+        perms.add(Manifest.permission.CAMERA)
         return perms.filter {
             ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
         }

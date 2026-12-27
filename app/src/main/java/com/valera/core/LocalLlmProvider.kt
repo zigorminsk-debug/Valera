@@ -30,6 +30,7 @@ class LocalLlmProvider(private val context: Context) {
                 val options = LlmInference.LlmInferenceOptions.builder()
                     .setModelPath(file.absolutePath)
                     .setMaxTokens(1024)
+                    .setPreferredBackend(LlmInference.Backend.CPU)
                     .build()
                 llm = LlmInference.createFromOptions(context, options)
                 initialized = true
