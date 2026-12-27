@@ -2,7 +2,7 @@ name: Build & Release Valera
 
 # Every workflow run gets a permanent, increasing build number. Release tags and
 # APKs are published only from main and only when the persistent signing key is
-# configured in GitHub Secrets.
+# configured in GitHub Secrets. Validation builds can use a temporary key.
 
 on:
   push:
@@ -49,18 +49,56 @@ jobs:
         run: |
           if [ -n "$SIGNING_KEYSTORE" ] && [ -n "$KEY_ALIAS" ] && \
              [ -n "$KEY_STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "persistent=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::Using the configured persistent signing key."
           else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Signing secrets are not configured; this is an unsigned CI build and no GitHub Release will be published."
+            echo "persistent=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Persistent signing secrets are not configured. This validation APK will be signed with a temporary key and must not be published as a release."
           fi
 
-      - name: Decode signing keystore
-        if: steps.signing.outputs.available == 'true'
+      - name: Prepare signing key
         env:
           SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "$SIGNING_KEYSTORE" | base64 -d > "${{ runner.temp }}/valera-release.p12"
+          set -euo pipefail
+          umask 077
+          keystore="${{ runner.temp }}/valera-release.p12"
+          env_file="${{ runner.temp }}/valera-signing.env"
+          if [ "${{ steps.signing.outputs.persistent }}" = "true" ]; then
+            printf '%s' "$SIGNING_KEYSTORE" | base64 -d > "$keystore"
+            {
+              printf 'SIGNING_KEYSTORE_PATH=%q\n' "$keystore"
+              printf 'SIGNING_KEYSTORE_TYPE=%q\n' 'PKCS12'
+              printf 'KEY_ALIAS=%q\n' "$KEY_ALIAS"
+              printf 'KEY_STORE_PASSWORD=%q\n' "$KEY_STORE_PASSWORD"
+              printf 'KEY_PASSWORD=%q\n' "$KEY_PASSWORD"
+            } > "$env_file"
+          else
+            password="$(openssl rand -hex 32)"
+            key_pem="${{ runner.temp }}/valera-temp.key.pem"
+            cert_pem="${{ runner.temp }}/valera-temp.crt.pem"
+            openssl req -x509 -newkey rsa:2048 -sha256 -days 2 -nodes \
+              -keyout "$key_pem" -out "$cert_pem" \
+              -subj "/CN=Valera Temporary/C=BY" >/dev/null 2>&1
+            openssl pkcs12 -export \
+              -out "$keystore" -inkey "$key_pem" -in "$cert_pem" \
+              -name valera-temp -passout "pass:$password" >/dev/null 2>&1
+            rm -f "$key_pem" "$cert_pem"
+            {
+              printf 'SIGNING_KEYSTORE_PATH=%q\n' "$keystore"
+              printf 'SIGNING_KEYSTORE_TYPE=%q\n' 'PKCS12'
+              printf 'KEY_ALIAS=%q\n' 'valera-temp'
+              printf 'KEY_STORE_PASSWORD=%q\n' "$password"
+              printf 'KEY_PASSWORD=%q\n' "$password"
+            } > "$env_file"
+          fi
+          chmod 600 "$keystore" "$env_file"
+          if [ "${{ steps.signing.outputs.persistent }}" != "true" ]; then
+            echo "::notice::Temporary signing key generated for this CI run only."
+          fi
 
       - name: Set up Gradle
         uses: gradle/gradle-build-action@v3
@@ -71,11 +109,6 @@ jobs:
       - name: Build release APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/valera-release.p12
-          SIGNING_KEYSTORE_TYPE: PKCS12
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -83,7 +116,10 @@ jobs:
           GOOGLE_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_SEARCH_ENGINE_ID }}
           GITHUB_API_TOKEN: ${{ secrets.GITHUB_API_TOKEN }}
         run: |
-          set -o pipefail
+          set -euo pipefail
+          set -a
+          . "${{ runner.temp }}/valera-signing.env"
+          set +a
           gradle :app:assembleRelease --console=plain 2>&1 | tee gradle-build.log
 
       - name: Report Gradle failure
@@ -93,6 +129,14 @@ jobs:
             echo "::error title=Gradle diagnostics::$(grep -E -i '(^e:|error:|exception|failed|what went wrong|could not|undefined|unresolved)' gradle-build.log | head -n 60 | tr '\n' ' ')"
             echo "::error title=Gradle log head::$(head -n 60 gradle-build.log | tr '\n' ' ')"
           fi
+
+      - name: Verify APK signature
+        if: success()
+        run: |
+          set -euo pipefail
+          for apk in app/build/outputs/apk/release/*.apk; do
+            "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$apk"
+          done
 
       - name: Upload APK artifact
         if: success()
@@ -107,7 +151,7 @@ jobs:
         if: >-
           success() &&
           github.ref == 'refs/heads/main' &&
-          steps.signing.outputs.available == 'true' &&
+          steps.signing.outputs.persistent == 'true' &&
           (github.event_name != 'workflow_dispatch' || inputs.publish_release)
         uses: softprops/action-gh-release@v2
         with:

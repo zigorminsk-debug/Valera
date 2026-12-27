@@ -30,7 +30,7 @@ The workflow builds every pushed branch. A GitHub Release is published only from
 - optional cloud keys: `GEMINI_API_KEY`, `GOOGLE_TTS_API_KEY`, `ELEVENLABS_API_KEY`, `GOOGLE_SEARCH_API_KEY`, `GOOGLE_SEARCH_ENGINE_ID`;
 - optional `GITHUB_API_TOKEN` for authenticated GitHub writes and private-repository reads. Use a fine-grained PAT or GitHub App token with only the required Issues/Pull requests/Contents permissions. The automatic Actions `github.token` is intentionally not embedded in the APK.
 
-Each workflow run uses `github.run_number` for `versionCode` and `versionName=1.0.<number>`. The release tag is `v1.0.<number>`. Without signing secrets CI still performs an unsigned validation build, but deliberately does not publish a release.
+Each workflow run uses `github.run_number` for `versionCode` and `versionName=1.0.<number>`. The release tag is `v1.0.<number>`. If persistent signing secrets are absent, CI generates a temporary PKCS12 key for that run and signs the validation APK with it; the signature check is part of the workflow. A temporary key cannot be used for updates between runs, and CI deliberately does not publish a release signed with a temporary key. Configure the persistent secrets for a reusable release signing identity.
 
 ## GitHub voice commands
 
