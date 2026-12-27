@@ -10,6 +10,12 @@ app/build/
 keystore/
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.key
+*.pem
+*.crt
+valera-release*
 *.apk
 *.task
 *.bin
