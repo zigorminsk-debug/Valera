@@ -11,6 +11,13 @@ Android voice assistant with a hybrid AI architecture:
 - **GitHub:** voice commands can list Issues, pull requests and Releases, create Issues/PRs and close Issues.
 - **Updates:** GitHub Releases are polled while the assistant service is running; a new APK is downloaded and the system installer is opened.
 
+## Agent handoff
+
+See [AGENTS.md](AGENTS.md) for the complete continuation notes: current branch and commit,
+architecture, CI/signing/artifact behavior, secrets names (never values), known limitations,
+historical CI failures, and next steps. It also records which requested features are only
+partially implemented, so a new agent does not mistake them for finished runtime features.
+
 ## Build locally
 
 Open the project in Android Studio with JDK 17 and Android SDK 34, or run:
