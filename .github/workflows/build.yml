@@ -82,13 +82,14 @@ jobs:
           GOOGLE_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_SEARCH_ENGINE_ID }}
         run: |
           set -o pipefail
-          gradle :app:assembleRelease --stacktrace 2>&1 | tee gradle-build.log
+          gradle :app:assembleRelease --console=plain 2>&1 | tee gradle-build.log
 
       - name: Report Gradle failure
         if: failure()
         run: |
           if [ -f gradle-build.log ]; then
-            echo "::error title=Gradle build failed::$(tail -n 100 gradle-build.log | tr '\n' ' ')"
+            echo "::error title=Gradle diagnostics::$(grep -E -i '(^e:|error:|exception|failed|what went wrong|could not|undefined|unresolved)' gradle-build.log | head -n 60 | tr '\n' ' ')"
+            echo "::error title=Gradle log head::$(head -n 60 gradle-build.log | tr '\n' ' ')"
           fi
 
       - name: Upload APK artifact
