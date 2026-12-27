@@ -86,7 +86,8 @@ class DeviceController(val context: Context) {
             ?: apps.firstOrNull { it.loadLabel(pm).toString().contains(name, ignoreCase = true) }
         return if (match != null) {
             val launch = pm.getLaunchIntentForPackage(match.activityInfo.packageName)
-            launch?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ?: return "Не удалось запустить «${match.loadLabel(pm)}»"
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(launch)
             "Открываю ${match.loadLabel(pm)}"
         } else {

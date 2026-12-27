@@ -169,19 +169,21 @@ class SpeechEngine(private val context: Context) {
                 service = svc
                 captureRecognizer = rec
                 captureService = svc
-                svc.startListening(
-                    object : RecognitionListener {
-                        override fun onPartialResult(hypothesis: String?) = Unit
-                        override fun onResult(hypothesis: String?) = finish(safeText(hypothesis))
-                        override fun onFinalResult(hypothesis: String?) = finish(safeText(hypothesis))
-                        override fun onError(e: Exception?) {
-                            ValeraState.log("Ошибка захвата команды: ${e?.message}")
-                            finish("")
-                        }
-                        override fun onTimeout() = finish("")
-                    },
-                    timeoutMs.coerceIn(1, Int.MAX_VALUE.toLong()).toInt()
+                val listener = object : RecognitionListener {
+                    override fun onPartialResult(hypothesis: String?) = Unit
+                    override fun onResult(hypothesis: String?) = finish(safeText(hypothesis))
+                    override fun onFinalResult(hypothesis: String?) = finish(safeText(hypothesis))
+                    override fun onError(e: Exception?) {
+                        ValeraState.log("Ошибка захвата команды: ${e?.message}")
+                        finish("")
+                    }
+                    override fun onTimeout() = finish("")
+                }
+                val started = svc.startListening(
+                    listener,
+                    timeoutMs.coerceIn(1L, Int.MAX_VALUE.toLong()).toInt()
                 )
+                if (!started) finish("")
                 continuation.invokeOnCancellation {
                     if (finished.compareAndSet(false, true)) {
                         cleanupScope.launch { cleanup() }
