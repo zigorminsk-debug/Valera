@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="valera_primary">#1F6FEB</color>
+    <color name="valera_primary_dark">#0B3D91</color>
+    <color name="valera_accent">#00C2A8</color>
+    <color name="valera_background">#0E1116</color>
+    <color name="valera_surface">#161B22</color>
+    <color name="valera_on_surface">#E6EDF3</color>
+    <color name="valera_muted">#8B949E</color>
+    <color name="valera_error">#F85149</color>
+</resources>

@@ -1,0 +1,10 @@
+# Copy this file to local.properties (gitignored) and fill in for local builds.
+# On CI these values come from GitHub Secrets instead.
+# HUGGINGFACE_TOKEN can also be entered at runtime for the optional local Gemma download.
+# The app UI also lets you enter keys at runtime (stored on-device).
+
+GEMINI_API_KEY=
+GOOGLE_TTS_API_KEY=
+ELEVENLABS_API_KEY=
+GOOGLE_SEARCH_API_KEY=
+GOOGLE_SEARCH_ENGINE_ID=
