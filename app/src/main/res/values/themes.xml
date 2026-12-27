@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.Valera" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/valera_primary</item>
+        <item name="colorPrimaryDark">@color/valera_primary_dark</item>
+        <item name="colorAccent">@color/valera_accent</item>
+        <item name="android:colorBackground">@color/valera_background</item>
+        <item name="android:statusBarColor">@color/valera_background</item>
+        <item name="android:navigationBarColor">@color/valera_background</item>
+    </style>
+</resources>
