@@ -33,6 +33,8 @@ val keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")
     ?.takeIf { it.isNotBlank() && rootProject.file(it).exists() }
 // Application Kotlin sources are not on the build-script classpath.
 val githubRepo = "zigorminsk-debug/Valera"
+val keystoreType = System.getenv("SIGNING_KEYSTORE_TYPE")
+    ?: if (keystorePath?.endsWith(".p12") == true) "PKCS12" else "JKS"
 
 android {
     namespace = "com.valera"
@@ -57,12 +59,14 @@ android {
         buildConfigField("String", "ELEVENLABS_API_KEY", buildConfigString(propOrEnv("ELEVENLABS_API_KEY")))
         buildConfigField("String", "GOOGLE_SEARCH_API_KEY", buildConfigString(propOrEnv("GOOGLE_SEARCH_API_KEY")))
         buildConfigField("String", "GOOGLE_SEARCH_ENGINE_ID", buildConfigString(propOrEnv("GOOGLE_SEARCH_ENGINE_ID")))
+        buildConfigField("String", "GITHUB_API_TOKEN", buildConfigString(propOrEnv("GITHUB_API_TOKEN")))
     }
 
     signingConfigs {
         create("release") {
             if (keystorePath != null) {
                 storeFile = file(keystorePath)
+                storeType = keystoreType
                 storePassword = System.getenv("KEY_STORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")

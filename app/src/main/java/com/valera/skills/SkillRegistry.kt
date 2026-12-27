@@ -8,6 +8,7 @@ import com.valera.device.DeviceController
 class SkillRegistry(context: Context, llm: LlmManager) {
     private val device = DeviceController(context)
     private val skills: List<Skill> = listOf(
+        GitHubSkill(),
         CallSkill(device),
         SmsSkill(device),
         FlashlightSkill(device),

@@ -60,7 +60,7 @@ jobs:
         env:
           SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
         run: |
-          echo "$SIGNING_KEYSTORE" | base64 -d > "${{ runner.temp }}/valera-release.jks"
+          echo "$SIGNING_KEYSTORE" | base64 -d > "${{ runner.temp }}/valera-release.p12"
 
       - name: Set up Gradle
         uses: gradle/gradle-build-action@v3
@@ -71,7 +71,8 @@ jobs:
       - name: Build release APK
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/valera-release.jks
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/valera-release.p12
+          SIGNING_KEYSTORE_TYPE: PKCS12
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
@@ -80,6 +81,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GOOGLE_SEARCH_API_KEY: ${{ secrets.GOOGLE_SEARCH_API_KEY }}
           GOOGLE_SEARCH_ENGINE_ID: ${{ secrets.GOOGLE_SEARCH_ENGINE_ID }}
+          GITHUB_API_TOKEN: ${{ secrets.GITHUB_API_TOKEN }}
         run: |
           set -o pipefail
           gradle :app:assembleRelease --console=plain 2>&1 | tee gradle-build.log

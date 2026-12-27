@@ -26,6 +26,8 @@ object Config {
         private set
     var googleSearchEngineId: String = ""
         private set
+    var githubApiToken: String = ""
+        private set
 
     fun init(context: Context) {
         prefs = context.getSharedPreferences("valera_keys", Context.MODE_PRIVATE)
@@ -34,6 +36,7 @@ object Config {
         elevenLabsApiKey = load("ELEVENLABS_API_KEY", BuildConfig.ELEVENLABS_API_KEY)
         googleSearchApiKey = load("GOOGLE_SEARCH_API_KEY", BuildConfig.GOOGLE_SEARCH_API_KEY)
         googleSearchEngineId = load("GOOGLE_SEARCH_ENGINE_ID", BuildConfig.GOOGLE_SEARCH_ENGINE_ID)
+        githubApiToken = load("GITHUB_API_TOKEN", BuildConfig.GITHUB_API_TOKEN)
     }
 
     private fun load(prefKey: String, buildConfigValue: String): String {
@@ -51,6 +54,7 @@ object Config {
             "ELEVENLABS_API_KEY" -> elevenLabsApiKey = value
             "GOOGLE_SEARCH_API_KEY" -> googleSearchApiKey = value
             "GOOGLE_SEARCH_ENGINE_ID" -> googleSearchEngineId = value
+            "GITHUB_API_TOKEN" -> githubApiToken = value
         }
     }
 

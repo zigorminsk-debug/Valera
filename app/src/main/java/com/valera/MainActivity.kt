@@ -123,7 +123,8 @@ class MainActivity : AppCompatActivity() {
             "GEMINI_API_KEY" to "Ключ Gemini",
             "GOOGLE_TTS_API_KEY" to "Ключ Google TTS",
             "ELEVENLABS_API_KEY" to "Ключ ElevenLabs",
-            "HUGGINGFACE_TOKEN" to "Tокен Hugging Face (для локальной Gemma)"
+            "GITHUB_API_TOKEN" to "GitHub API token (Issues и PR)",
+            "HUGGINGFACE_TOKEN" to "Токен Hugging Face (для локальной Gemma)"
         )
         val inputs = fields.map { (key, label) ->
             val edit = EditText(this).apply {

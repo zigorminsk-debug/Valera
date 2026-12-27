@@ -9,12 +9,12 @@ import androidx.core.content.FileProvider
 import com.valera.BuildConfig
 import com.valera.Config
 import com.valera.ValeraState
+import com.valera.github.GitHubClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import okhttp3.Request
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -23,6 +23,7 @@ import java.io.IOException
 /** Checks GitHub Releases for a newer build, downloads its APK and opens the installer. */
 object AutoUpdater {
     private val mutex = Mutex()
+    private val githubClient = GitHubClient()
 
     suspend fun checkAndInstall(context: Context): String = mutex.withLock {
         withContext(Dispatchers.IO) {
@@ -48,11 +49,9 @@ object AutoUpdater {
     private data class Release(val tag: String, val apkUrl: String)
 
     private fun fetchLatestRelease(): Release {
-        val req = Request.Builder()
-            .url("https://api.github.com/repos/${Config.GITHUB_REPO}/releases/latest")
-            .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "Valera-Android-Updater")
-            .build()
+        val req = githubClient.requestBuilder(
+            "https://api.github.com/repos/${Config.GITHUB_REPO}/releases/latest"
+        ).build()
         Network.client.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) throw IOException("GitHub HTTP ${resp.code}")
             val body = resp.body?.string().orEmpty()
@@ -73,7 +72,7 @@ object AutoUpdater {
     }
 
     private fun downloadApk(context: Context, release: Release): File {
-        val req = Request.Builder().url(release.apkUrl).build()
+        val req = githubClient.requestBuilder(release.apkUrl).build()
         val target = File(context.cacheDir, "valera-update.apk")
         val partial = File(context.cacheDir, "valera-update.apk.part")
         Network.client.newCall(req).execute().use { resp ->
