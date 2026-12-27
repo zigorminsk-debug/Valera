@@ -93,4 +93,6 @@ class LlmManager(private val context: Context) {
     }
 
     fun clearMemory() = memory.clear()
+
+    fun close() = local.close()
 }

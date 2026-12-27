@@ -57,7 +57,8 @@ class SpeechEngine(private val context: Context) {
             val service = SpeechService(recognizer, SAMPLE_RATE)
             wakeRecognizer = recognizer
             wakeService = service
-            service.startListening(wakeListener)
+            val started = service.startListening(wakeListener)
+            if (!started) throw IllegalStateException("Микрофон уже занят")
             ValeraState.log("Слушаю кодовое слово «${Config.WAKE_WORD}»…")
         } catch (e: Exception) {
             stopWakeWord()

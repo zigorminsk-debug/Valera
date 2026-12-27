@@ -127,6 +127,7 @@ class AssistantService : Service() {
         updateJob?.cancel()
         scope.cancel()
         speech.destroy()
+        llm.close()
         tts.shutdown()
         ValeraState.setStatus("Остановлен")
         super.onDestroy()

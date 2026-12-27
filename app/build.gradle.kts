@@ -18,6 +18,15 @@ fun propOrEnv(name: String): String {
     return System.getenv(name) ?: localProperties.getProperty(name) ?: ""
 }
 
+fun buildConfigString(value: String): String {
+    val escaped = value
+        .replace("\\", "\\\\")
+        .replace("\"", "\\\"")
+        .replace("\r", "\\r")
+        .replace("\n", "\\n")
+    return "\"$escaped\""
+}
+
 // Every successful build gets its own monotonically increasing number.
 val buildNumber = (System.getenv("BUILD_NUMBER") ?: "1").toInt().coerceAtLeast(1)
 val keystorePath = System.getenv("SIGNING_KEYSTORE_PATH")
@@ -42,12 +51,12 @@ android {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
         buildConfigField("int", "BUILD_NUMBER", buildNumber.toString())
-        buildConfigField("String", "GITHUB_REPO", "\"${githubRepo}\"")
-        buildConfigField("String", "GEMINI_API_KEY", "\"${propOrEnv("GEMINI_API_KEY")}\"")
-        buildConfigField("String", "GOOGLE_TTS_API_KEY", "\"${propOrEnv("GOOGLE_TTS_API_KEY")}\"")
-        buildConfigField("String", "ELEVENLABS_API_KEY", "\"${propOrEnv("ELEVENLABS_API_KEY")}\"")
-        buildConfigField("String", "GOOGLE_SEARCH_API_KEY", "\"${propOrEnv("GOOGLE_SEARCH_API_KEY")}\"")
-        buildConfigField("String", "GOOGLE_SEARCH_ENGINE_ID", "\"${propOrEnv("GOOGLE_SEARCH_ENGINE_ID")}\"")
+        buildConfigField("String", "GITHUB_REPO", buildConfigString(githubRepo))
+        buildConfigField("String", "GEMINI_API_KEY", buildConfigString(propOrEnv("GEMINI_API_KEY")))
+        buildConfigField("String", "GOOGLE_TTS_API_KEY", buildConfigString(propOrEnv("GOOGLE_TTS_API_KEY")))
+        buildConfigField("String", "ELEVENLABS_API_KEY", buildConfigString(propOrEnv("ELEVENLABS_API_KEY")))
+        buildConfigField("String", "GOOGLE_SEARCH_API_KEY", buildConfigString(propOrEnv("GOOGLE_SEARCH_API_KEY")))
+        buildConfigField("String", "GOOGLE_SEARCH_ENGINE_ID", buildConfigString(propOrEnv("GOOGLE_SEARCH_ENGINE_ID")))
     }
 
     signingConfigs {

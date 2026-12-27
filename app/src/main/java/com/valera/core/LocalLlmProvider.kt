@@ -50,4 +50,13 @@ class LocalLlmProvider(private val context: Context) {
             "Ошибка локальной модели: ${e.message}"
         }
     }
+
+    fun close() {
+        try {
+            llm?.close()
+        } catch (_: Exception) {
+        }
+        llm = null
+        initialized = false
+    }
 }
